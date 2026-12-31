@@ -140,7 +140,7 @@ const GIFTC={Timmy:["#3f8294","#f7f5ef"],Patrick:["#3f9a5b","#e0b84a"],EllieSant
 function giftEl(b,r){const c=document.createElement("canvas");c.width=c.height=12;c.className="gf";const x=c.getContext("2d");const f=(k,a,y,w,h)=>{x.fillStyle=k;x.fillRect(a,y,w,h)};
   f("#3a2c30",1,4,10,8);f(b,2,5,8,6);f(r,5,5,2,6);f(r,2,7,8,1);f("#3a2c30",2,1,4,3);f("#3a2c30",6,1,4,3);f(r,3,2,2,2);f(r,7,2,2,2);f(r,5,3,2,1);return c}
 let stage=0,bday=false,ericLine=0,ericTimer=0;/* stage：0 交換前、1 飛禮物、2 禮物桌＋Eric、3 完成；ericLine：0 未出現、n 第 n 句 */
-const ERIC=["Patrick！等等！我也有禮物！","我竟然是第一個踏入新家的，","一踏入你家就感受到這是個溫馨的房，","聽你分享每個物品的挑選尤其桌子的部分，","真的恭喜你入住新屋，","真是替你感到快樂🎉！"];
+const ERIC=["Patrick！等等！我也有禮物！","我竟然是第一個踏入新家的，一踏入你家就感受到這是個溫馨的房","聽你分享每個物品的挑選尤其桌子的部分，真的恭喜你入住新屋","真是替你感到快樂🎉！"];
 const FLAG=()=>"gs"+(state&&state.at);
 function syncStage(){if(!started()){stage=0;bday=false;ericLine=0;clearTimeout(ericTimer);return}if(stage===0){try{if(localStorage.getItem(FLAG())==="3")stage=3}catch(e){}}}
 function allDrawn(){if(!started())return false;const m=picksMap();return state.participants.every(p=>p in m)}
