@@ -133,10 +133,15 @@ textarea{min-height:76px;resize:vertical}
 .gone{border:2px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.55);font-size:12px;text-align:center}
 .slip small{position:absolute;left:0;right:0;bottom:6px;font:600 12px "Noto Sans TC",sans-serif;color:#23312a}
 .note{color:var(--mute);font-size:14px;margin:10px 2px 0}
+.home{max-width:760px;margin:0 auto;padding:0 18px 40px;text-align:center}
+.home a{display:inline-block;text-decoration:none}
+.home a:hover,.home a:focus-visible{border-color:var(--gold);outline:none}
+#app:has(+.home:not([hidden])){padding-bottom:28px}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<nav class="home"><a class="btn ghost sm" href="./index.html">← 回活動選擇</a></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -325,7 +330,7 @@ function canPick(S,v,owner,picks){
 function sigNow(){return [base,stage,stage===3&&unlocked(),cd,ericLine,gainAt,bday,role,hostOk,loaded,connErr,lastErr,!!FDB,started()?state.participants.join()+state.order.join():(state?"x":"none"),JSON.stringify(slots),msg,busy,confirmReset].join("|")}
 function render(){
   syncStage();
-  const s=sigNow();if(s===lastSig)return;lastSig=s;
+  const s=sigNow();if(s===lastSig)return;lastSig=s;document.querySelector(".home").hidden=!!role;/* 只在角色選擇畫面顯示 */
   app.replaceChildren(h("h1",null,"🎄 聖誕交換禮物"),h("p",{class:"note",style:"text-align:center;margin:0"},"版本 v16"));
   if(!base)return renderSetup();
   if(connErr)app.append(h("p",{class:"err",style:"text-align:center"},(loaded?"連線中斷，重試中…":"無法連線到資料庫，請確認網址是否正確。")+" 原因："+lastErr+"｜SDK:"+(window.firebase?(FDB?"ok":"init失敗 "+initErr):"未載入")+"｜"+location.protocol+"//"+location.host),h("p",{style:"text-align:center"},h("button",{class:"link",onclick:()=>{try{localStorage.removeItem("giftdb")}catch(e){}location.hash="";location.reload()}},"重新設定資料庫網址")));
