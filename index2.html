@@ -38,10 +38,15 @@ h2{font-size:20px;margin-bottom:10px}
 .gw{width:54px;display:flex;justify-content:center;background:none;border:0;padding:0;position:relative}
 .gf{width:36px;height:36px;image-rendering:pixelated;display:block}
 .gw.glow{cursor:pointer}
-.gw.glow::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,120,.95),rgba(255,200,60,0) 70%);animation:gl 1s ease-in-out infinite alternate}
+.gw.glow::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,120,.95),rgba(255,200,60,0) 70%);animation:gl 1.6s ease-in-out infinite alternate}
 .gw.glow .gf{position:relative;filter:drop-shadow(0 0 6px #ffd24a) drop-shadow(0 0 12px #fff2a8);animation:shk 1.6s infinite}
 .gw.glow::after{content:"✨";position:absolute;top:-18px;right:0;font-size:18px;animation:tw .8s infinite alternate}
-@keyframes gl{from{transform:scale(.8);opacity:.7}to{transform:scale(1.25);opacity:1}}
+@keyframes gl{from{transform:scale(.9)}to{transform:scale(1.2)}}
+.gw.lit::before{animation:gl 1.6s ease-in-out infinite alternate,lit 2.4s var(--g,0ms) ease-in-out both}
+.gw.lit .gf{animation:litf 2.4s var(--g,0ms) ease-in-out both,shk 1.6s calc(var(--g,0ms) + 2.4s) infinite}
+.gw.lit::after{animation:tw .8s infinite alternate,lit 1.2s calc(var(--g,0ms) + 1.2s) ease-in-out both}
+@keyframes lit{from{opacity:0}to{opacity:1}}
+@keyframes litf{from{filter:drop-shadow(0 0 0 rgba(255,210,74,0)) drop-shadow(0 0 0 rgba(255,242,168,0))}to{filter:drop-shadow(0 0 6px #ffd24a) drop-shadow(0 0 12px #fff2a8)}}
 @keyframes tw{to{transform:scale(1.5) rotate(20deg)}}
 @keyframes shk{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}92%{transform:rotate(8deg)}}
 .ov{position:fixed;inset:0;z-index:50;background:rgba(10,25,18,.84);overflow:hidden}
@@ -73,7 +78,8 @@ h2{font-size:20px;margin-bottom:10px}
 .tiny:hover,.tiny:focus-visible{opacity:1}
 .eg{position:absolute;top:28px;left:50%;margin-left:-18px;z-index:3}
 .eg.new{animation:egin 1.2s var(--d,0ms) cubic-bezier(.3,.7,.4,1) both}
-.eg.new::after{content:"✨";position:absolute;top:-14px;right:-12px;font-size:18px;animation:tw .4s infinite alternate}
+.eg.new::after{content:"✨";position:absolute;top:-14px;right:-12px;font-size:18px;animation:tw .4s infinite alternate,egs .4s calc(var(--d,0ms) + 1.2s) both}
+@keyframes egs{to{opacity:0}}
 @keyframes egin{0%{transform:translateY(-50px) scale(0);opacity:0}45%{transform:translateY(-34px) scale(1.7);opacity:1}75%{transform:translateY(0) scale(1.1)}87%{transform:translateY(-7px) scale(1)}100%{transform:none}}
 .bd{background:radial-gradient(circle at 50% 52%,#8a4a5e 0,#4b2447 42%,#1d1230 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .c{position:absolute;top:-5%;animation:fall linear infinite}
@@ -151,17 +157,30 @@ const CREW=["Timmy","Patrick","EllieSanta","Judy","冠妤"];
 const GIFTC={Timmy:["#3f8294","#f7f5ef"],Patrick:["#3f9a5b","#e0b84a"],EllieSanta:["#8a5fb8","#f7f5ef"],Judy:["#e58fa8","#f7f5ef"],"冠妤":["#e0b84a","#c8372d"]};
 function giftEl(b,r){const c=document.createElement("canvas");c.width=c.height=12;c.className="gf";const x=c.getContext("2d");const f=(k,a,y,w,h)=>{x.fillStyle=k;x.fillRect(a,y,w,h)};
   f("#3a2c30",1,4,10,8);f(b,2,5,8,6);f(r,5,5,2,6);f(r,2,7,8,1);f("#3a2c30",2,1,4,3);f("#3a2c30",6,1,4,3);f(r,3,2,2,2);f(r,7,2,2,2);f(r,5,3,2,1);return c}
-let stage=0,bday=false,ericLine=0,ericTimer=0,gainAt=0;/* gainAt：Eric 的禮物正在冒出來的起始時間，0 表示沒有在播 *//* stage：0 交換前、1 飛禮物、2 禮物桌＋Eric、3 完成；ericLine：0 未出現、n 第 n 句 */
+let stage=0,bday=false,ericLine=0,ericTimer=0,gainAt=0;/* gainAt：按下收禮物的時間，用來推算動畫進度；0 表示不播動畫 *//* stage：0 交換前、1 飛禮物、2 禮物桌＋Eric、3 完成；ericLine：0 未出現、n 第 n 句 */
 const ERIC=["Patrick！等等！我也有禮物！","我竟然是第一個踏入新家的，一踏入你家就感受到這是個溫馨的房","聽你分享每個物品的挑選尤其桌子的部分，真的恭喜你入住新屋","真是替你感到快樂🎉！"];
-const FLAG=()=>"gs"+(state&&state.at);
-function syncStage(){if(!started()){stage=0;bday=false;ericLine=0;gainAt=0;clearTimeout(ericTimer);return}if(stage===0){try{if(localStorage.getItem(FLAG())==="3")stage=3}catch(e){}}}
+/* 各角色是否已交換：存在資料庫 /seen/<角色>，值為該場活動的 at；pend 是尚未寫入成功的變更 */
+let seen={},pend={},flushing=false;
+const isSeen=()=>!!role&&seen[sid(role)]===state.at;
+function resetStage(){clearTimeout(ericTimer);stage=0;bday=false;ericLine=0;gainAt=0}
+function syncStage(){
+  if(!started()||!role){resetStage();return}
+  if(stage===0&&isSeen())stage=3;
+  else if(stage===3&&!isSeen())resetStage()}
+function saveSeen(v){const k=sid(role);seen[k]=v;pend[k]=v;flushSeen()}
+async function flushSeen(){
+  if(flushing)return;flushing=true;
+  try{for(let k;(k=Object.keys(pend)[0])!==undefined;){const v=pend[k];
+    await api("/seen/"+k,v===null?"DELETE":"PUT",v===null?undefined:v);
+    if(pend[k]===v)delete pend[k]}}
+  catch(e){console.warn("交換狀態寫入失敗，稍後重試",e)}
+  flushing=false}
 function allDrawn(){if(!started())return false;const m=picksMap();return state.participants.every(p=>p in m)}
 function redraw(){lastSig=null;render()}
 function setStage(n){
   clearTimeout(ericTimer);stage=n;ericLine=0;bday=false;gainAt=n===3?Date.now():0;
-  try{if(n===3)localStorage.setItem(FLAG(),"3");else if(n===0)localStorage.removeItem(FLAG())}catch(e){}
+  if(n===3)saveSeen(state.at);else if(n===0)saveSeen(null);
   redraw();
-  if(n===3)ericTimer=setTimeout(()=>{gainAt=0;redraw()},1800);
   if(n===2){const sc=document.querySelector(".scene");if(sc)sc.scrollIntoView({block:"start"});
     ericTimer=setTimeout(()=>{if(stage===2){ericLine=1;redraw()}},500)}
 }
@@ -177,7 +196,10 @@ function giftsTable(){
       const e=h("div",{class:"eg"+(gainAt?" new":"")},giftEl("#c8372d","#e0b84a"));
       if(gainAt)e.style.setProperty("--d",(300-(Date.now()-gainAt))+"ms");
       row.append(h("div",{class:"gw"},g,e))}
-    else if(k==="冠妤"&&stage===3&&!gainAt)row.append(h("button",{class:"gw glow","aria-label":"冠妤的禮物",onclick:()=>{bday=true;lastSig=null;render()}},g));
+    else if(k==="冠妤"&&stage===3){
+      const b=h("button",{class:"gw glow"+(gainAt?" lit":""),"aria-label":"冠妤的禮物",onclick:()=>{if(Date.now()-gainAt<2700)return;bday=true;redraw()}},g);
+      if(gainAt)b.style.setProperty("--g",(1500-(Date.now()-gainAt))+"ms");
+      row.append(b)}
     else row.append(h("div",{class:"gw"},g))});
   return h("div",{class:"table",style:"min-height:120px;padding-top:34px"},row);
 }
@@ -248,8 +270,11 @@ async function api(path,method,body){
 }
 async function poll(){
   if(!base)return;
+  if(Object.keys(pend).length)flushSeen();
+  const before={...pend};
   try{
     const d=(await api("/"))||{};
+    seen={...d.seen,...before,...pend};
     state=d.game||null;
     const m={};Object.values(d.slots||{}).forEach(v=>{if(v&&v.picker&&v.owner)m[v.owner]={picker:v.picker,at:v.at||0}});
     slots=m;connErr=false;
@@ -257,7 +282,7 @@ async function poll(){
   loaded=true;render();
 }
 function init(){loadBase();render();if(base){poll();setInterval(poll,2500)}}
-function go(r){role=r;hostOk=false;msg="";confirmReset=false;lastSig=null;render()}
+function go(r){resetStage();role=r;hostOk=false;msg="";confirmReset=false;lastSig=null;render()}
 const started=()=>state&&state.started;
 function picksMap(){const m={};for(const o in slots)m[slots[o].picker]=o;return m}
 
@@ -282,7 +307,7 @@ function sigNow(){return [base,stage,ericLine,gainAt,bday,role,hostOk,loaded,con
 function render(){
   syncStage();
   const s=sigNow();if(s===lastSig)return;lastSig=s;
-  app.replaceChildren(h("h1",null,"🎄 聖誕交換禮物"),h("p",{class:"note",style:"text-align:center;margin:0"},"版本 v11"));
+  app.replaceChildren(h("h1",null,"🎄 聖誕交換禮物"),h("p",{class:"note",style:"text-align:center;margin:0"},"版本 v13"));
   if(!base)return renderSetup();
   if(connErr)app.append(h("p",{class:"err",style:"text-align:center"},(loaded?"連線中斷，重試中…":"無法連線到資料庫，請確認網址是否正確。")+" 原因："+lastErr+"｜SDK:"+(window.firebase?(FDB?"ok":"init失敗 "+initErr):"未載入")+"｜"+location.protocol+"//"+location.host),h("p",{style:"text-align:center"},h("button",{class:"link",onclick:()=>{try{localStorage.removeItem("giftdb")}catch(e){}location.hash="";location.reload()}},"重新設定資料庫網址")));
   if(!loaded){app.append(h("div",{class:"card"},"載入中…"));return}
@@ -374,7 +399,7 @@ async function pick(owner){
 /* ---------- 主辦 ---------- */
 const draft={sel:new Set(),gifts:{},noSelf:true,noMutual:true};
 async function doReset(){
-  try{await api("/","DELETE");draft.sel.clear();msg="";state=null;slots={}}
+  try{await api("/","DELETE");draft.sel.clear();msg="";state=null;slots={};seen={};pend={}}
   catch(e){msg="重置失敗（"+e.message+"）"}
   confirmReset=false;lastSig=null;render();poll();
 }
