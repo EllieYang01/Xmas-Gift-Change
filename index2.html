@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>選擇活動</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;600&family=Noto+Serif+TC:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#1b1c1e;--card:#292a2d;--beige:#c9b891;--ink:#f1e9d6;--mute:#9db2a5;--pale:#eee3c8}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top,0px)) 18px calc(48px + env(safe-area-inset-bottom,0px))}
+h1{font:800 32px/1.3 "Noto Serif TC",serif;margin:0 0 24px}
+.list{display:grid;gap:22px}
+.ev{display:block;color:var(--ink);background:var(--card);text-decoration:none;border:4px solid var(--card);border-radius:6px;box-shadow:0 8px 0 #0e0f10;transition:transform .15s,box-shadow .15s,border-color .15s}
+.ev:hover,.ev:focus-visible{transform:translateY(-4px);box-shadow:0 12px 0 #0e0f10;border-color:var(--pale);outline:none}
+.ev:active{transform:translateY(6px);box-shadow:0 2px 0 #0e0f10}
+.ev canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.info{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 16px}
+.info h2{font:700 clamp(24px,6.6vw,34px)/1.3 "LXGW WenKai TC","Noto Serif TC",serif;margin:0;color:var(--beige)}
+.go{background:var(--beige);color:#23312a;font-weight:600;padding:9px 20px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){.ev{transition:none}}
+</style>
+</head>
+<body>
+<main><h1>選擇活動</h1><div class="list" id="list"></div></main>
+<script>
+/* 新增活動：在這裡加一筆，cover 是畫封面的函式，可省略 */
+const EVENTS=[
+  {name:"2026聖誕跨年趴",url:"./2026-xmas-party.html",cover:xmasCover}
+];
+const SPR={"Timmy": ["..................", "....OOOOOOOOOO....", "...OccccccccccO...", "...OccccccccccO...", "..OCCCCCCCCCCCCO..", "...OkkakaakakkO...", "...OkaaaaaaaakO...", "...OkaaeaaeaakO...", "....OaaaaaaaaO....", "....OaaammaaaO....", "....OaaaaaaaaO....", "....OOOOaaOOOO....", "...OttttaattttO...", "...OttttatttttO...", "...OttttttttttO...", "...OttttttttttO...", "...OttttttttttO...", "...OajjjjjjjjaO...", "....OOjjOOjjOO....", ".....OjjOOjjO.....", ".....OjjOOjjO.....", ".....OjjOOjjO.....", ".....OjjOOjjO.....", "....OkkkOOkkkO....", "....OkkkOOkkkO....", ".....OOO..OOO....."], "Patrick": ["..................", "....OOOOOOOOOO....", "...OkkkkkkkkkkO...", "...OkkkkkkkkkkO...", "...OkkkkkkkkkkO...", "...OkkkkkkkkkkO...", "...OksssssssskO...", "...OkssessesskO...", "....OssssssssO....", "....OssmmmmssO....", "....OssssssssO....", "....OOOOssOOOO....", "...OwwwxwwxwwwO...", "...OwwwwxxwwwwO...", "...OwwwwwwwwwwO...", "...OswwwwwwwwsO...", "...OswwwwwwwwsO...", "...OsKKKKKKKKsO...", "....OOKKOOKKOO....", ".....OKKOOKKO.....", ".....OKKOOKKO.....", ".....OKKOOKKO.....", ".....OKKOOKKO.....", "....OkkkOOkkkO....", "....OkkkOOkkkO....", ".....OOO..OOO....."], "Judy": ["..................", "...OOOOOOOOOOOO...", "..ObbbbbbbbbbbbO..", "..ObbbbbbbbbbbbO..", ".ObbbbbbbbbbbbbO..", ".ObbbsbbsssssbbO..", "..ObbssssssssbbbO.", "..ObbssessessbbbO.", ".ObbbssssssssbbO..", ".ObbbsssmmsssbbO..", "..ObbssssssssbbbO.", "..ObbbbbssbbbbbbO.", ".ObbrrrrrrrrrrbO..", ".ObbrrrrrrrrrrbO..", "..ObsrrrrrrrrsbbO.", "..ObsrrrrrrrrsbbO.", "..ObsbrrrrrrbsbO..", "...OsOwwwwwwOsO...", "....OOwwOOwwOO....", ".....OwwOOwwO.....", ".....OwwOOwwO.....", ".....OwwOOwwO.....", ".....OwwOOwwO.....", "....OWWWOOWWWO....", "....OWWWOOWWWO....", ".....OOO..OOO....."], "Ellie": ["..................", "....OOOOOOOOOO....", "...OkkkkkkkkkkO...", "..OkkkkkkkkkkkkO..", "..OkkkkkkkkkkkkO..", "..OkkkkkkkkkkkkO..", "..OkksssssssskkO..", "..OkkssessesskkO..", "..OkksssssssskkO..", "..OkksssmmssskkO..", ".OkkksssssssskkkO.", "..OkkOOOssOOOkkO..", "...OwvVwwwwVvwO...", "...OwvvVwwVvvwO...", "...OwvvvVVvvvwO...", "...OsvvvvvvvvsO...", "...OsvvvvvvvvsO...", "...OsVVVVVVVVsO...", "....OddddddddO....", "...OddddDDddddO...", "...OdddDOODdddO...", "...OdddDOODdddO...", "...OdddDOODdddO...", "....OddDOODddO....", "....OkkkOOkkkO....", ".....OOO..OOO....."], "冠妤": ["..................", "....OOOOOOOOOO....", "..OOnnnnnnnnnnOO..", ".OnnnnnnnnnnnnnnO.", "OnnnnnnnnnssnnnnO.", "OnnnnnnssssssnnnO.", ".OnnnssssssssnnnnO", ".OnnnssessessnnnnO", "OnnnnssssssssnnnO.", "OnnnnsssmmsssnnnO.", ".OnnnssssssssnnnnO", ".OnnnnnnssnnnnnnnO", "OnnnppPpwwPpPpnnO.", "OnnnPPpPwwpPppnnO.", ".OnnppPpwwPpPPnnnO", ".OnnpPpPwwpPppnnnO", ".OnnppPpPpPpPpnnO.", "..OnsOwwwwwwOsnO..", "...OOwwwwwwwwOO...", ".....OssOOssO.....", ".....OssOOssO.....", ".....OssOOssO.....", ".....OssOOssO.....", "....OWWWOOWWWO....", "....OWWWOOWWWO....", ".....OOO..OOO....."], "EllieSanta": [".......OOOO.......", "......OwwwwO......", ".....ORRRRRRO.....", "....ORRRRRRRRO....", "...OwwwwwwwwwwO...", "...OkkkkkkkkkkO...", "..OkksssssssskkO..", "..OkkssessesskkO..", "..OkksssssssskkO..", "..OkksssmmssskkO..", ".OkkksssssssskkkO.", "..OOkOOOssOOOkOO..", "...ORRRRwwRRRRO...", "...ORRRRwwRRRRO...", "...ORRRRwwRRRRO...", "...ORRRRwwRRRRO...", "...OsKKKKyKKKsO...", "...OsRRRRRRRRsO...", "....ORRRRRRRRO....", "...ORRRRRRRRRRO...", "...ORRRRRRRRRRO...", "...ORRRRRRRRRRO...", "...ORRRRRRRRRRO...", "...ORRRRRRRRRRO...", "....OkkkOOkkkO....", ".....OOO..OOO....."], "Eric": ["..................", "....OOOOOOOOOO....", "...OkkkkkkkkkkO...", "...OkkkkkkkkkkO...", "...OkkkkkkkkkkO...", "...OksksskskskO...", "...OksssssssskO...", "...OkssessesskO...", "....OssssssssO....", "....OssmmmmssO....", "....OssssssssO....", "....OOOOssOOOO....", "...OuuuuwwuuuuO...", "...OuuuuuuuuuuO...", "...OuuRRyyRRuuO...", "...OuuyyyyyyuuO...", "...OuuRRyyRRuuO...", "....OsRRyyRRsO....", ".....OjjOOjjO.....", ".....OjjOOjjO.....", ".....OjjOOjjO.....", ".....OjjOOjjO.....", ".....OjjOOjjO.....", "....OWWWOOWWWO....", "....OWWWOOWWWO....", ".....OOO..OOO....."], "主辦": [".......OOOO.......", "......OwwwwO......", ".....ORRRRRRO.....", "....ORRRRRRRRO....", "....ORRRRRRRRO....", "...OwwwwwwwwwwO...", "....OssssssssO....", "....OssessessO....", "...OwwwwwwwwwwO...", "...OwwwwmmwwwwO...", "...OwwwwwwwwwwO...", "...OwwwwwwwwwwO...", "....OOwwwwwwOO....", "...ORRRRwwRRRRO...", "...ORRRRwwRRRRO...", "...ORRRRwwRRRRO...", "...ORKKKKyKKKRO...", "...OwRRRwwRRRwO...", "....OORROORROO....", ".....ORROORRO.....", ".....ORROORRO.....", ".....ORROORRO.....", "....OkkkOOkkkO....", "....OkkkOOkkkO....", "....OkkkOOkkkO....", ".....OOO..OOO....."]};
+const PAL={"k": "#2b2326", "b": "#6a4331", "n": "#7b4b2f", "s": "#f3cfae", "a": "#d8a278", "w": "#f7f5ef", "e": "#1d1d1f", "m": "#c4545a", "g": "#4a5a66", "c": "#8a8a82", "C": "#dccfae", "t": "#3f8294", "r": "#7c2f3d", "p": "#9db3d3", "P": "#6f89b0", "x": "#c9ced3", "R": "#c8372d", "j": "#3f5f8f", "K": "#2f2f35", "W": "#fbfbf8", "O": "#3a2c30", "y": "#e0b84a", "u": "#3f7a52", "v": "#8b5a3c", "V": "#6e442b", "d": "#5b8cc4", "D": "#416da0"};
+/* 眼鏡用半格細線畫，所以戴眼鏡的角色畫布放大一倍；round：下方兩角修圓 */
+const GLASS={Eric:{c:"#111114",round:false},Patrick:{c:"#a8741a",round:true}};
+function avatar(n){
+  const g=SPR[n],G=GLASS[n],k=G?2:1,c=document.createElement("canvas");c.width=18*k;c.height=26*k;c.className="av";
+  const x=c.getContext("2d"),f=(col,a,y,w,q)=>{x.fillStyle=col;x.fillRect(a,y,w,q)};
+  g.forEach((row,y)=>[...row].forEach((ch,i)=>{if(ch!==".")f(PAL[ch],i*k,y*k,k,k)}));
+  if(G){f(PAL.s,12,14,12,2);f(PAL.e,13,14,2,2);f(PAL.e,21,14,2,2);
+    [10,16,19,25].forEach(a=>f(G.c,a,13,1,4));
+    const a=G.round?11:10,w=G.round?5:7;f(G.c,a,17,w,1);f(G.c,36-a-w,17,w,1);f(G.c,17,14,2,1)}
+  return c}
+function xmasCover(){
+  const W=416,H=128,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d");x.imageSmoothingEnabled=false;/* 放大小人時保持像素銳利 */
+  let ox=0,oy=0;const f=(k,a,y,w,h)=>{x.fillStyle=k;x.fillRect(a+ox,y+oy,w,h)};
+  f("#182848",0,0,W,H);f("#22375c",0,40,W,34);f("#2f4a70",0,74,W,40);
+  /* 煙火 */
+  [[62,32,"#e0b84a"],[352,30,"#e58fa8"],[112,22,"#8fc98a"],[304,21,"#6bb8c9"]].forEach(([a,b,k])=>{for(let i=0;i<12;i++)for(let r=5;r<18;r+=4){const t=i*Math.PI/6;f(r>13?"#fffaf0":k,Math.round(a+Math.cos(t)*r),Math.round(b+Math.sin(t)*r),2,2)}});
+  /* 新家 */
+  ox=64;oy=-24;
+  f("#3a2c30",82,62,124,70);f("#8a5733",84,64,120,68);for(let y=70;y<130;y+=8)f("#74482a",84,y,120,1);
+  for(let i=0;i<30;i++){f("#3a2c30",144-i*2.5-3|0,34+i,i*5+6,1);f(i<9?"#fffaf0":"#b3342b",144-i*2.5|0,34+i,i*5,1)}
+  f("#f7f5ef",70,62,148,5);for(let i=72;i<216;i+=9)f("#f7f5ef",i,67,5,i%2?4:2);
+  [94,170].forEach(a=>{f("#3a2c30",a,76,24,22);f("#ffd97a",a+2,78,20,18);f("#3a2c30",a+11,78,2,18);f("#3a2c30",a+2,86,20,2)});
+  ["#e0574c","#e0b84a","#8fc98a","#6bb8c9"].forEach((k,i)=>{for(let a=88+i*8;a<202;a+=32)f(k,a,72,3,3)});
+  /* 聖誕樹 */
+  [-46,-8,280,318].forEach(a=>{f("#5a3519",a+5,122,6,12);[[0,16,12],[-5,26,14],[-10,36,16]].reduce((y,[d,w,h],i)=>{for(let j=0;j<h;j++){const q=Math.round(4+(w-4)*j/h);f(i%2?"#1f5a3f":"#2a7350",a+8-(q>>1),y+j,q,1)}return y+h-3},86);
+    f("#e0b84a",a+6,82,4,5);[[3,101,"#e0574c"],[12,108,"#e0b84a"],[0,115,"#6bb8c9"],[10,119,"#e0574c"]].forEach(([d,y,k])=>f(k,a+d,y,3,3))});
+  ox=oy=0;f("#f7f5ef",0,108,W,20);f("#d5e0e8",0,121,W,7);
+  /* 大家 */
+  ["Timmy","Patrick","EllieSanta","Judy","冠妤"].forEach((n,i)=>x.drawImage(avatar(n),94+i*48,72,36,52));
+  for(let i=0;i<70;i++)f("#fffaf0",(i*73+11)%W,(i*47+5)%106,i%4?1:2,i%4?1:2);
+  return c}
+const list=document.getElementById("list");
+EVENTS.forEach(e=>{
+  const a=document.createElement("a");a.className="ev";a.href=e.url;
+  if(e.cover){const c=e.cover();c.setAttribute("aria-hidden","true");a.append(c)}
+  const d=document.createElement("div"),t=document.createElement("h2"),g=document.createElement("span");
+  d.className="info";t.textContent=e.name;g.className="go";g.textContent="進入活動";d.append(t,g);a.append(d);list.append(a)});
+</script>
+</body>
+</html>
